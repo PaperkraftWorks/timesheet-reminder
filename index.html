@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timesheet Reminder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 90%;
+            width: 600px;
+        }
+
+        .message {
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            line-height: 1.2;
+        }
+
+        /* State-specific styles */
+        .not-timesheet-day {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .organize-timesheet {
+            background: linear-gradient(135deg, #FFC107, #FF9800);
+            color: #333;
+        }
+
+        .send-timesheet-urgent {
+            background: linear-gradient(135deg, #F44336, #D32F2F);
+            color: white;
+        }
+
+        .send-timesheet-critical {
+            background: linear-gradient(135deg, #000000, #333333);
+            color: #00FFFF;
+        }
+
+        .weekend {
+            background: linear-gradient(135deg, #9C27B0, #673AB7);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .message {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="container">
+        <div class="message" id="message">Loading...</div>
+    </div>
+
+    <script>
+        function getTimesheetState() {
+            const now = new Date();
+            const dayOfWeek = now.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+            const hour = now.getHours();
+            const isFriday = dayOfWeek === 5;
+            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+            const isMondayToWednesday = dayOfWeek >= 1 && dayOfWeek <= 3;
+            const isThursday = dayOfWeek === 4;
+
+            if (isWeekend) {
+                return {
+                    message: "You shouldn't work today, relax! It's weekend",
+                    className: "weekend"
+                };
+            } else if (isMondayToWednesday) {
+                return {
+                    message: "Not timesheet day",
+                    className: "not-timesheet-day"
+                };
+            } else if (isThursday) {
+                return {
+                    message: "You should organise your timesheet",
+                    className: "organize-timesheet"
+                };
+            } else if (isFriday) {
+                if (hour < 12) {
+                    return {
+                        message: "You should SEND your timesheet ASAP",
+                        className: "send-timesheet-urgent"
+                    };
+                } else {
+                    return {
+                        message: "Send now or else",
+                        className: "send-timesheet-critical"
+                    };
+                }
+            }
+        }
+
+        function updateDisplay() {
+            const state = getTimesheetState();
+            const container = document.getElementById('container');
+            const message = document.getElementById('message');
+            
+            container.className = `container ${state.className}`;
+            message.textContent = state.message;
+        }
+
+        // Update immediately when page loads
+        updateDisplay();
+
+        // Update every minute to handle time changes
+        setInterval(updateDisplay, 60000);
+    </script>
+</body>
+</html>
